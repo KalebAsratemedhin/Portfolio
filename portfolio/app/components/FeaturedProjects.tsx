@@ -1,299 +1,134 @@
-'use client'
-import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
-import { FaGithub, FaExternalLinkAlt } from 'react-icons/fa';
-import { Project } from "../types/project";
-import { getProjects } from "../lib/projects";
+'use client';
+import { useRef } from 'react';
+import Image from 'next/image';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { FaGithub, FaPlay } from 'react-icons/fa';
+import { HiArrowNarrowRight } from 'react-icons/hi';
+import Reveal from './Reveal';
+import SectionHeading from './SectionHeading';
+import { getProjects } from '../lib/projects';
+import type { Project } from '../types/project';
 
 const projects = getProjects();
 
-const Projects = () => {
-  const [activeProjectIndex, setActiveProjectIndex] = useState(0);
-  const projectRefs = useRef<(HTMLDivElement | null)[]>([]);
+/** Placeholder repo links (bare https://github.com) are hidden. */
+function hasRealRepo(url: string) {
+  try {
+    return new URL(url).pathname.replace(/\/$/, '').length > 0;
+  } catch {
+    return false;
+  }
+}
 
-  // Set up Intersection Observer to track which project is in view
-  useEffect(() => {
-    if (projects.length === 0) return;
+/** Browser window that tilts upright and settles as it scrolls into view. */
+function BrowserFrame({ project, priority }: { project: Project; priority: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress: enter } = useScroll({ target: ref, offset: ['start end', 'center 55%'] });
+  const rotateX = useTransform(enter, [0, 1], [22, 0]);
+  const scale = useTransform(enter, [0, 1], [0.86, 1]);
+  const opacity = useTransform(enter, [0, 0.4], [0.3, 1]);
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const index = parseInt(entry.target.getAttribute('data-project-index') || '0');
-            setActiveProjectIndex(index);
-          }
-        });
-      },
-      { 
-        threshold: 0.5, // Trigger when 50% of the section is visible
-        rootMargin: '-20% 0px -20% 0px' // Only trigger when section is in the middle portion of viewport
-      }
-    );
+  const host = project.demo_link ? new URL(project.demo_link).host : `${project.title.toLowerCase()}.app`;
 
-    const refs = projectRefs.current;
-    refs.forEach((ref) => {
-      if (ref) observer.observe(ref);
-    });
-
-    return () => {
-      refs.forEach((ref) => {
-        if (ref) observer.unobserve(ref);
-      });
-    };
-  }, []);
-
-  const ProjectDemo = ({ project, isActive, compact }: { project: Project; isActive: boolean; compact?: boolean }) => {
-    return (
-      <div
-        className={`w-full transition-all duration-700 ${
-          isActive
-            ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto'
-            : 'opacity-0 scale-95 translate-y-4 pointer-events-none absolute'
-        }`}
-      >
-        <div className="w-full group h-full">
-          <div className={`overflow-hidden relative ${compact ? 'h-[28rem] rounded-t-2xl' : 'h-64 md:h-80 lg:h-96 rounded-2xl border border-border/50 shadow-2xl'}`}>
-            {/* Placeholder gradient background */}
-            <div className="absolute inset-0 bg-gradient-to-br from-warm-brown/30 via-warm-tan/20 to-warm-brown/30"></div>
-            
-            {/* Mock browser window */}
-            <div className="relative z-10 flex flex-col h-full">
-              <div className="h-8 bg-bgPrimary/80 backdrop-blur-sm border-b border-border/50 flex items-center gap-2 px-3">
-                <div className="flex gap-1.5">
-                  <div className="w-3 h-3 rounded-full bg-red-400/50"></div>
-                  <div className="w-3 h-3 rounded-full bg-yellow-400/50"></div>
-                  <div className="w-3 h-3 rounded-full bg-green-400/50"></div>
-                </div>
-                <div className="flex-1 mx-4 h-5 bg-bgSecondary rounded text-xs text-textTertiary flex items-center px-2 text-center">
-                  {project.demo_link || 'localhost:3000'}
-                </div>
-              </div>
-              <div className={`flex-1 bg-bgPrimary/40 backdrop-blur-sm flex items-center justify-center relative overflow-hidden min-w-0 ${compact ? 'min-h-[7rem]' : 'min-h-[12rem]'}`}>
-                {project.demo_image_url ? (
-                  <Image 
-                    src={project.demo_image_url} 
-                    alt={project.title} 
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                  />
-                ) : project.demo_link ? (
-                  <div className="absolute inset-0 overflow-hidden">
-                    {/* Fixed 1280×800 viewport = desktop layout; scale so it fills card width on mobile */}
-                    <div className={`origin-top-left pointer-events-none w-[1280px] h-[800px] block ${compact ? 'scale-[0.6]' : 'scale-[0.32] md:scale-[0.4] lg:scale-[0.48]'}`}>
-                      <iframe
-                        title={`${project.title} preview`}
-                        src={project.demo_link}
-                        className="border-0 w-[1280px] h-[800px] block"
-                        sandbox="allow-scripts allow-same-origin"
-                        loading="lazy"
-                      />
-                    </div>
-                  </div>
-                ) : (
-                  <div className="text-center p-8">
-                    <div className="w-20 h-20 mx-auto mb-4 bg-warm-brown/20 rounded-lg flex items-center justify-center">
-                      <span className="text-4xl text-textPrimary">{project.title.charAt(0)}</span>
-                    </div>
-                    <p className="text-textSecondary text-sm font-light">{project.title}</p>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Action buttons overlay */}
-            <div className="absolute inset-0 z-20 bg-warm-brown/10 backdrop-blur-sm opacity-0 hover:opacity-100 transition-opacity duration-500 flex items-center justify-center">
-              <div className="flex gap-4">
-                {project.demo_link && (
-                  <a
-                    href={project.demo_link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-6 py-3 bg-bgPrimary/90 backdrop-blur-md border border-border rounded-lg text-textPrimary hover:bg-accent hover:text-bgPrimary transition-all duration-300 flex items-center gap-2"
-                  >
-                    <FaExternalLinkAlt size={16} />
-                    <span className="text-sm font-light">View Live</span>
-                  </a>
-                )}
-                <a
-                  href={project.github_link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-6 py-3 bg-bgPrimary/90 backdrop-blur-md border border-border rounded-lg text-textPrimary hover:bg-accent hover:text-bgPrimary transition-all duration-300 flex items-center gap-2"
-                >
-                  <FaGithub size={16} />
-                  <span className="text-sm font-light">View Code</span>
-                </a>
-              </div>
-            </div>
-          </div>
-
-          {/* Decorative elements — only on desktop */}
-          {!compact && (
-            <div className="absolute -z-10 -inset-4 bg-gradient-to-r from-warm-brown/20 to-warm-tan/20 rounded-2xl blur-xl opacity-50 group-hover:opacity-100 transition-opacity duration-500"></div>
-          )}
-        </div>
-      </div>
-    );
-  };
-
-  return (
-    <div id="portfolio" className="relative w-full section-bg-projects">
-      {/* Animated background elements */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-warm-brown/10 rounded-full blur-3xl animate-float"></div>
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-warm-tan/10 rounded-full blur-3xl animate-float" style={{ animationDelay: '2s' }}></div>
-
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32">
-        <div className="text-center mb-20 animate-fade-in-up">
-          <span className="text-textSecondary text-sm uppercase tracking-widest font-light">04. Projects</span>
-          <h2 className="section-title mt-4">Featured Work</h2>
-          <p className="text-textSecondary mt-4 font-light">Check out some of my recent work</p>
-        </div>
-
-        {projects.length === 0 ? (
-          <div className="text-center py-20">
-            <p className="text-textSecondary font-light">No projects found.</p>
-          </div>
-        ) : (
-          <>
-            {/* Mobile / small screens: stacked cards — one column, each project is preview + content */}
-            <div className="flex flex-col gap-10 md:hidden">
-              {projects.map((project, index) => (
-                <article
-                  key={project.id}
-                  className="scroll-mt-24 rounded-2xl border border-border/50 overflow-hidden bg-bgPrimary/30 backdrop-blur-sm"
-                >
-                  <div className="w-full pb-0">
-                    <ProjectDemo project={project} isActive={true} compact />
-                  </div>
-                  <div className="border-t border-border/60 p-6 pt-6 space-y-5">
-                    <div>
-                      <span className="text-accent text-sm font-light uppercase tracking-wider">
-                        Featured Project {index + 1}
-                      </span>
-                      <h3 className="text-2xl font-light text-textPrimary mt-2 mb-3">
-                        {project.title}
-                      </h3>
-                    </div>
-                    <p className="text-textSecondary leading-relaxed text-sm font-light">
-                      {project.description}
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {project.tags.map((tag, i) => (
-                        <span
-                          key={i}
-                          className="px-3 py-1.5 text-xs border border-border/50 bg-bgPrimary/50 text-textSecondary font-light rounded-full"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                    <div className="flex flex-wrap gap-4 pt-2">
-                      <a
-                        href={project.github_link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 text-textSecondary hover:text-accent transition-colors"
-                      >
-                        <FaGithub size={18} />
-                        <span className="text-sm font-light">GitHub</span>
-                      </a>
-                      {project.demo_link && (
-                        <a
-                          href={project.demo_link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-2 text-textSecondary hover:text-accent transition-colors"
-                        >
-                          <FaExternalLinkAlt size={18} />
-                          <span className="text-sm font-light">Live Demo</span>
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-
-            {/* Desktop (md+): two columns — sticky demo left, scrollable content right */}
-            <div className="hidden md:flex flex-row gap-12">
-              <div className="w-1/2 sticky top-1/3 self-start" style={{ minHeight: '400px' }}>
-                {projects.map((project, index) => (
-                  <ProjectDemo
-                    key={`demo-${project.id}`}
-                    project={project}
-                    isActive={activeProjectIndex === index}
-                  />
-                ))}
-              </div>
-              <div className="w-1/2">
-                {projects.map((project, index) => (
-                  <div
-                    key={project.id}
-                    ref={(el) => {
-                      projectRefs.current[index] = el;
-                    }}
-                    data-project-index={index}
-                    className="min-h-[60vh] flex items-center"
-                  >
-                    <div className="w-full">
-                      <div className="space-y-6">
-                        <div>
-                          <span className="text-accent text-sm font-light uppercase tracking-wider">
-                            Featured Project {index + 1}
-                          </span>
-                          <h3 className="text-3xl md:text-4xl font-light text-textPrimary mt-2 mb-4">
-                            {project.title}
-                          </h3>
-                        </div>
-                        <div className="glass-card">
-                          <p className="text-textSecondary leading-relaxed text-base font-light">
-                            {project.description}
-                          </p>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          {project.tags.map((tag, i) => (
-                            <span
-                              key={i}
-                              className="px-4 py-2 text-xs border border-border/50 bg-bgPrimary/50 text-textSecondary font-light rounded-full backdrop-blur-sm transition-all duration-300 hover:border-accent/50 hover:text-accent"
-                            >
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-                        <div className="flex gap-4">
-                          <a
-                            href={project.github_link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-2 text-textSecondary hover:text-accent transition-all duration-300 group/link"
-                          >
-                            <FaGithub className="group-hover/link:scale-110 transition-transform duration-300" size={20} />
-                            <span className="text-sm font-light">GitHub</span>
-                          </a>
-                          {project.demo_link && (
-                            <a
-                              href={project.demo_link}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="flex items-center gap-2 text-textSecondary hover:text-accent transition-all duration-300 group/link"
-                            >
-                              <FaExternalLinkAlt className="group-hover/link:scale-110 transition-transform duration-300" size={20} />
-                              <span className="text-sm font-light">Live Demo</span>
-                            </a>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </>
-        )}
-      </div>
+  const screen = project.demo_image_url ? (
+    <Image
+        src={project.demo_image_url}
+        alt={`${project.title} home page`}
+        fill
+        priority={priority}
+        sizes="(min-width: 1024px) 640px, 100vw"
+        className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+      />
+  ) : (
+    <div
+      className="absolute inset-0 flex flex-col items-center justify-center gap-2"
+      style={{
+        background:
+          'radial-gradient(90% 90% at 30% 20%, color-mix(in srgb, var(--accent) 40%, var(--bg-secondary)), var(--bg-secondary) 70%)',
+      }}
+    >
+      <span className="text-4xl font-extralight tracking-tight md:text-5xl">{project.title}</span>
+      <span className="eyebrow">Demo coming soon</span>
     </div>
   );
-};
 
-export default Projects;
+  const frame = (
+    <div className="overflow-hidden rounded-xl border bg-surface shadow-[0_50px_90px_-45px_rgba(0,0,0,0.7)]">
+      <div className="flex items-center gap-3 border-b px-4 py-2.5">
+        <span className="flex gap-1.5" aria-hidden>
+          <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
+        </span>
+        <span className="flex-1 truncate rounded-md bg-bgPrimary px-3 py-1 text-center text-[11px] text-textTertiary">{host}</span>
+      </div>
+      <div className="relative aspect-[16/10] overflow-hidden bg-bgSecondary">{screen}</div>
+    </div>
+  );
+
+  return (
+    <div ref={ref} style={{ perspective: 1400 }}>
+      <motion.div style={reduce ? undefined : { rotateX, scale, opacity, transformOrigin: '50% 100%' }}>
+        {project.demo_link ? (
+          <a href={project.demo_link} target="_blank" rel="noopener noreferrer" className="group block" aria-label={`Open ${project.title}`}>
+            {frame}
+          </a>
+        ) : (
+          frame
+        )}
+      </motion.div>
+    </div>
+  );
+}
+
+export default function Projects() {
+  return (
+    <section id="projects" className="border-y bg-bgSecondary scroll-mt-20 py-28 md:py-36">
+      <div className="container-page">
+        <SectionHeading title="Selected work" count={projects.length} />
+
+        <div className="space-y-28 md:space-y-40">
+          {projects.map((p, i) => {
+            return (
+              <article key={p.id} className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+                <div className="lg:col-span-7">
+                  <BrowserFrame project={p} priority={i === 0} />
+                </div>
+                <Reveal delay={100} className="lg:col-span-5">
+<p className="text-sm tabular-nums text-textTertiary">{String(i + 1).padStart(2, '0')}</p>
+                  <h3 className="mt-2 text-3xl font-light tracking-tight md:text-4xl">{p.title}</h3>
+                  <p className="mt-5 font-light leading-relaxed text-textSecondary">{p.description}</p>
+                  <p className="mt-6 text-sm leading-relaxed text-textTertiary">
+                    <span className="sr-only">Built with: </span>
+                    {p.tags.join(' / ')}
+                  </p>
+                  <div className="mt-8 flex flex-wrap items-center gap-6 text-sm">
+                    {p.demo_link && (
+                      <a href={p.demo_link} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-2 text-textPrimary">
+                        <span className="relative after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:origin-right after:scale-x-0 after:bg-accent after:transition-transform after:duration-500 group-hover:after:origin-left group-hover:after:scale-x-100">
+                          Visit live site
+                        </span>
+                        <HiArrowNarrowRight className="text-accent transition-transform duration-300 group-hover:translate-x-1" />
+                      </a>
+                    )}
+                    {p.video_link && (
+                      <a href={p.video_link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-textSecondary transition-colors hover:text-accent">
+                        <FaPlay className="text-xs" /> Watch demo
+                      </a>
+                    )}
+                    {hasRealRepo(p.github_link) && (
+                      <a href={p.github_link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-textSecondary transition-colors hover:text-accent">
+                        <FaGithub /> Source
+                      </a>
+                    )}
+                  </div>
+                </Reveal>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}

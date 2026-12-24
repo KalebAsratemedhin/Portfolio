@@ -9,9 +9,9 @@ export const educationData: Experience[] = [
     city: 'Addis Ababa',
     country: 'Ethiopia',
     from: '2022-05-01',
-    to: '2026-06-01',
+    to: '2026-07-01',
     description: [
-      "Studying at one of Africa's top 10 universities, with coursework covering Data Structures and Algorithms, Web Application Development, Object Oriented Programming, Computer Architecture and Organization, Fundamentals of Software Engineering, and Machine Learning.",
+      "Graduated from one of Africa's top 10 universities, with coursework covering Data Structures and Algorithms, Web Application Development, Object Oriented Programming, Computer Architecture and Organization, Fundamentals of Software Engineering, and Machine Learning.",
     ],
     type: 'education',
   },
@@ -107,7 +107,7 @@ export const projectsData: Project[] = [
     tags: ['Vue 3', 'Django', 'WebSockets', 'Redis', 'Stripe Connect', 'Celery', 'Docker', 'Swagger/OpenAPI'],
     github_link: 'https://github.com',
     demo_link: 'https://skill-spot-jet.vercel.app',
-    demo_image_url: null,
+    demo_image_url: '/projects/skillspot.jpg',
   },
   {
     id: 2,
@@ -117,17 +117,28 @@ export const projectsData: Project[] = [
     tags: ['FastAPI', 'React.js', 'Stream Video API', 'Stripe', 'Webhooks'],
     github_link: 'https://github.com',
     demo_link: 'https://efoy-hospital-companion.vercel.app',
-    demo_image_url: null,
+    demo_image_url: '/projects/efoy.jpg',
   },
   {
     id: 3,
     title: 'SeatMaster',
     description:
       'Designed and built an all-in-one event planning and guest organization platform with Golang. Integrated third party map service for ease of locating pickup and drop-off addresses.',
-    tags: ['Golang', 'Event Planning', 'Maps API'],
-    github_link: 'https://github.com',
-    demo_link: null,
-    demo_image_url: null,
+    tags: ['Golang', 'Next.js', 'PostgreSQL', 'Leaflet'],
+    github_link: 'https://github.com/KalebAsratemedhin/SeatMaster',
+    demo_link: 'https://seat-master-beta.vercel.app',
+    video_link: 'https://www.youtube.com/watch?v=qEwBLuJ7eDM',
+    demo_image_url: '/projects/seatmaster.jpg',
+  },
+  {
+    id: 4,
+    title: 'YetBota',
+    description:
+      'Built a crowdsourced location discovery platform where people share posts about real places so others know what a spot is like before they go. Go and FastAPI microservices communicate over RabbitMQ to power a ranked feed, a place directory with AI summaries, and community Q&A. A RAG assistant answers questions using what the community has posted.',
+    tags: ['Golang', 'FastAPI', 'Next.js', 'PostgreSQL', 'RabbitMQ', 'Weaviate', 'FalkorDB', 'Gemini', 'Docker'],
+    github_link: 'https://github.com/KalebAsratemedhin/yetbota',
+    demo_link: 'https://yetbota-web.vercel.app',
+    demo_image_url: '/projects/yetbota.jpg',
   },
 ]
 
@@ -147,3 +158,40 @@ export const skillsData = {
   databases: ['Vector DBs (Weaviate)', 'MongoDB', 'MySQL', 'PostgreSQL'],
   technologiesAndTools: ['Git', 'Docker', 'Linux', 'gRPC', 'Microservices', 'Langgraph', 'Langchain', 'n8n'],
 }
+
+export const profile = {
+  name: 'Kaleb Asratemedhin',
+  role: 'Full-Stack Developer',
+  location: 'Addis Ababa, Ethiopia',
+  email: 'risekab@gmail.com',
+  resume: '/Resume-vl.pdf',
+  portrait: '/profile-2.png',
+}
+
+export const socialLinks = [
+  { id: 'github', label: 'GitHub', href: 'https://github.com/KalebAsratemedhin' },
+  { id: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/kaleb-asratemedhin-81748625b/' },
+  { id: 'leetcode', label: 'LeetCode', href: 'https://leetcode.com/4ureyes' },
+  { id: 'telegram', label: 'Telegram', href: 'https://t.me/Thequantumduck' },
+] as const
+
+export const servicesData = [
+  {
+    id: 'frontend',
+    title: 'Frontend Development',
+    description:
+      'Responsive, accessible interfaces in React, Next.js and Vue: fast to load, pleasant to use and easy to maintain.',
+  },
+  {
+    id: 'backend',
+    title: 'Backend & APIs',
+    description:
+      'Secure, scalable services and APIs with FastAPI, Django, Nest.js and Go, plus the databases, queues and payments behind them.',
+  },
+  {
+    id: 'ai',
+    title: 'AI Engineering',
+    description:
+      'LLM-powered features and automations with LangChain, LangGraph, vector databases and n8n, built into real products.',
+  },
+]

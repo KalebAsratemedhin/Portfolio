@@ -1,178 +1,45 @@
-'use client'
-import { useEffect, useRef, useState } from 'react'
+import { HiArrowNarrowRight } from 'react-icons/hi';
+import Reveal from './Reveal';
+import SectionHeading from './SectionHeading';
+import { servicesData } from '../data/portfolio';
 
-const services = [
-  {
-    id: 1,
-    title: 'Frontend Development',
-    description:
-      'Creating responsive and intuitive user interfaces using modern frameworks and libraries. I build beautiful, performant web experiences that users love.',
-  },
-  {
-    id: 2,
-    title: 'Backend Development',
-    description:
-      'Building robust and scalable server-side applications with modern technologies. Secure, efficient APIs and databases that power your applications.',
-  },
-  {
-    id: 3,
-    title: 'AI Engineering',
-    description:
-      'Developing intelligent solutions using cutting-edge AI technologies. From machine learning models to intelligent automation systems.',
-  },
-]
-
-const SCATTER_OFFSET = 56 // px to slide outward; items stop here and stay visible
-
-const Services = () => {
-  const sectionRef = useRef<HTMLDivElement>(null)
-  const scrollDirRef = useRef<'up' | 'down'>('down')
-  const [sectionInView, setSectionInView] = useState(false)
-  const [visible, setVisible] = useState<Record<number, boolean>>({})
-  const [scattered, setScattered] = useState(false)
-  const prevScrollY = useRef(0)
-
-  // Scroll direction: scroll up = slide outward (scattered), scroll down = slide to center (arranged)
-  useEffect(() => {
-    const checkItemsInView = () => {
-      const section = sectionRef.current
-      if (!section) return
-      const sectionRect = section.getBoundingClientRect()
-      if (sectionRect.bottom < 0 || sectionRect.top > window.innerHeight) return
-      const items = section.querySelectorAll('[data-service-id]')
-      const viewportBottom = window.innerHeight
-      const newVisible: Record<number, boolean> = {}
-      items.forEach((el) => {
-        const id = el.getAttribute('data-service-id')
-        if (!id) return
-        const rect = el.getBoundingClientRect()
-        const inView = rect.top < viewportBottom - 80 && rect.bottom > 80
-        if (inView) newVisible[Number(id)] = true
-      })
-      setVisible((prev) => (Object.keys(newVisible).length > 0 ? { ...prev, ...newVisible } : prev))
-    }
-
-    const handleScroll = () => {
-      const current = window.scrollY
-      const dir = current > prevScrollY.current ? 'down' : 'up'
-      scrollDirRef.current = dir
-      prevScrollY.current = current
-      if (dir === 'up') {
-        setScattered(true)
-      } else {
-        setScattered(false)
-        checkItemsInView()
-      }
-    }
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
-
-  // Section in/out of view
-  useEffect(() => {
-    const sectionEl = sectionRef.current
-    if (!sectionEl) return
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0]
-        if (!entry) return
-        setSectionInView(entry.isIntersecting)
-        if (!entry.isIntersecting) {
-          setVisible({})
-          setScattered(false)
-        }
-      },
-      { threshold: 0, rootMargin: '-10% 0px -10% 0px' }
-    )
-    observer.observe(sectionEl)
-    return () => observer.unobserve(sectionEl)
-  }, [])
-
-  // When section in view and scrolling down, items slide in
-  useEffect(() => {
-    if (!sectionInView) return
-
-    const currentRef = sectionRef.current
-    if (!currentRef) return
-
-    const items = currentRef.querySelectorAll('[data-service-id]')
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const id = entry.target.getAttribute('data-service-id')
-          if (id && entry.isIntersecting) {
-            setVisible((prev) => ({ ...prev, [Number(id)]: true }))
-          }
-        })
-      },
-      { threshold: 0.15, rootMargin: '0px 0px -50px 0px' }
-    )
-
-    items.forEach((el) => observer.observe(el))
-    return () => items.forEach((el) => observer.unobserve(el))
-  }, [sectionInView])
-
+export default function Services() {
   return (
-    <div
-      id="services"
-      ref={sectionRef}
-      className="relative w-full min-h-screen py-32 section-bg-services overflow-hidden"
-    >
-      <div className="absolute top-0 right-0 w-96 h-96 bg-warm-tan/10 rounded-full blur-3xl animate-float" />
-
-      <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-24 animate-fade-in-up">
-          <span className="text-textSecondary text-sm uppercase tracking-widest font-light">06. Services</span>
-          <h2 className="section-title mt-4">What I Do</h2>
-          <p className="text-textSecondary mt-4 font-light">How I can help</p>
-        </div>
-
-        <div className="space-y-0">
-          {services.map((service, index) => {
-            const isVisible = visible[service.id]
-            const fromRight = index % 2 === 1
-            // Arranged: center (0). Scattered: offset left/right. Not yet visible: offset + hidden
-            const translateX =
-              !isVisible
-                ? fromRight ? SCATTER_OFFSET : -SCATTER_OFFSET
-                : scattered
-                  ? fromRight ? SCATTER_OFFSET : -SCATTER_OFFSET
-                  : 0
-            const opacity = isVisible ? 1 : 0
-            const delay = isVisible && !scattered ? index * 100 : 0
-            return (
-              <div
-                key={service.id}
-                data-service-id={service.id}
-                className="service-row group border-b border-border/60 py-12 first:pt-0 last:border-b-0 last:pb-0 hover:border-accent/40 overflow-hidden ease-out"
-                style={{
-                  transform: `translateX(${translateX}px)`,
-                  opacity,
-                  transition: 'transform 700ms ease-out, opacity 700ms ease-out',
-                  transitionDelay: `${delay}ms`,
-                }}
-              >
-                <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6">
-                  <div className="flex items-baseline gap-4">
-                    <span className="text-textTertiary text-sm font-light tabular-nums w-8">
-                      {String(index + 1).padStart(2, '0')}
+    <section id="services" className="border-y bg-bgSecondary scroll-mt-20 py-28 md:py-36">
+      <div className="container-page max-w-5xl">
+        <SectionHeading title="What I can do for you" />
+        <ul className="border-t">
+          {servicesData.map((s, i) => (
+            <Reveal key={s.id} delay={i * 90}>
+              <li className="group relative overflow-hidden border-b">
+                {/* accent fill that rises on hover */}
+                <span
+                  aria-hidden
+                  className="absolute inset-0 origin-bottom scale-y-0 bg-accent transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-y-100"
+                />
+                <a
+                  href="#contact"
+                  className="relative flex flex-col gap-4 px-2 py-9 transition-colors duration-500 group-hover:text-bgPrimary md:flex-row md:items-center md:justify-between md:gap-10 md:px-6"
+                >
+                  <span className="flex items-baseline gap-6">
+                    <span className="w-6 text-sm font-light tabular-nums opacity-60">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="text-2xl font-light tracking-tight transition-transform duration-500 group-hover:translate-x-2 md:text-4xl">
+                      {s.title}
                     </span>
-                    <h3 className="text-2xl md:text-3xl font-light text-textPrimary group-hover:text-accent transition-colors duration-300">
-                      {service.title}
-                    </h3>
-                  </div>
-                  <p className="font-light leading-relaxed text-textSecondary md:max-w-lg md:text-right">
-                    {service.description}
-                  </p>
-                </div>
-              </div>
-            )
-          })}
-        </div>
+                  </span>
+                  <span className="flex items-center gap-8 md:max-w-md">
+                    <span className="font-light leading-relaxed opacity-75">{s.description}</span>
+                    <HiArrowNarrowRight
+                      className="hidden shrink-0 -rotate-45 transition-transform duration-500 group-hover:rotate-0 md:block"
+                      size={22}
+                    />
+                  </span>
+                </a>
+              </li>
+            </Reveal>
+          ))}
+        </ul>
       </div>
-    </div>
-  )
+    </section>
+  );
 }
-
-export default Services

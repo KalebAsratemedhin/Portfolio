@@ -1,167 +1,77 @@
-'use client'
-import { useState, useEffect } from 'react';
+'use client';
+import { useEffect, useState } from 'react';
+import { motion, useScroll, useSpring } from 'framer-motion';
 import Image from 'next/image';
-import { FaBars, FaTimes } from 'react-icons/fa';
-import { HiSun, HiMoon } from 'react-icons/hi';
+import { HiMenuAlt4, HiMoon, HiSun, HiX } from 'react-icons/hi';
+import { useTheme } from '../contexts/ThemeContext';
 
-const Navbar = () => {
-  const [nav, setNav] = useState(false);
+const links = [
+  { id: 'about', label: 'About' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'contact', label: 'Contact' },
+];
+
+export default function Navbar() {
+  const { theme, toggleTheme } = useTheme();
+  const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
-  const [activeSection, setActiveSection] = useState<string>('home');
+  const [active, setActive] = useState('');
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30 });
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem('theme') as 'light' | 'dark' | null;
-    if (savedTheme) {
-      setTheme(savedTheme);
-      document.documentElement.setAttribute('data-theme', savedTheme);
-    } else {
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const initialTheme = prefersDark ? 'dark' : 'light';
-      setTheme(initialTheme);
-      document.documentElement.setAttribute('data-theme', initialTheme);
-    }
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const toggleTheme = () => {
-    const newTheme = theme === 'light' ? 'dark' : 'light';
-    setTheme(newTheme);
-    localStorage.setItem('theme', newTheme);
-    document.documentElement.setAttribute('data-theme', newTheme);
-  };
-  
-  const links = [
-    { id: 1, link: 'home', label: 'Home' },
-    { id: 2, link: 'about', label: 'About' },
-    { id: 3, link: 'experience', label: 'Experience' },
-    { id: 4, link: 'education', label: 'Education' },
-    { id: 5, link: 'portfolio', label: 'Projects' },
-    { id: 6, link: 'skills', label: 'Skills' },
-    { id: 7, link: 'contact', label: 'Contact' },
-  ];
-
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  // Track which section is in view for active link styling
-  useEffect(() => {
-    const sectionIds = ['home', 'about', 'experience', 'education', 'portfolio', 'skills', 'contact'];
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      { rootMargin: '-80px 0px -60% 0px', threshold: 0 }
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: '-45% 0px -50% 0px' }
     );
-    sectionIds.forEach((id) => {
+    ['home', ...links.map((l) => l.id), 'education', 'services'].forEach((id) => {
       const el = document.getElementById(id);
-      if (el) observer.observe(el);
+      if (el) io.observe(el);
     });
-    return () => sectionIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.unobserve(el);
-    });
+    return () => io.disconnect();
   }, []);
 
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, link: string) => {
-    e.preventDefault();
-    setNav(false);
-    const element = document.getElementById(link);
-    if (element) {
-      const offset = 80;
-      const elementPosition = element.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - offset;
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
-      });
-    }
-  };
+  const current = active === 'education' ? 'experience' : active === 'services' ? 'skills' : active;
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b border-border ${
-      scrolled ? 'bg-bgPrimary/80 backdrop-blur-sm' : 'bg-transparent'
-    }`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-20 md:h-24">
-          <div className="flex-shrink-0 flex items-center overflow-visible">
-            <a href="#home" onClick={(e) => handleNavClick(e, 'home')} className="block relative h-56 md:h-64 -my-4 md:-my-4 w-80 sm:w-96 md:w-[28rem] lg:w-[34rem] xl:w-[40rem]">
-              <Image 
-                src={theme === 'dark' ? "/logo-one-line-inverse.png" : "/logo-one-line-no-bg.png"} 
-                alt="Kaleb Asratemedhin" 
-                fill
-                className="object-contain object-left transition-opacity duration-300"
-              />
-            </a>
-          </div>
+    <header
+      className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
+        scrolled || open
+          ? 'border-border bg-[color-mix(in_srgb,var(--bg-primary)_88%,transparent)] backdrop-blur-md'
+          : 'border-transparent'
+      }`}
+    >
+      <nav className="container-page flex h-16 items-center justify-between md:h-20" aria-label="Main">
+        <a href="#home" className="relative block h-7 w-44 md:h-8 md:w-52" onClick={() => setOpen(false)}>
+          <Image
+            src="/logo-signature.png"
+            alt="Kaleb Asratemedhin"
+            fill
+            priority
+            sizes="208px"
+            className="logo-ink object-contain object-left"
+          />
+        </a>
 
-          <div className="hidden md:flex items-center gap-8">
-            <ul className="flex space-x-8">
-              {links.map(({ id, link, label }) => (
-                <li key={id}>
-                  <a
-                    href={`#${link}`}
-                    onClick={(e) => handleNavClick(e, link)}
-                    className={`nav-link text-sm font-light uppercase tracking-wider transition-colors duration-200 ${
-                      activeSection === link
-                        ? 'text-accent font-medium'
-                        : 'text-textSecondary hover:text-textPrimary'
-                    }`}
-                  >
-                    {label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-            
-            <button
-              onClick={toggleTheme}
-              className="p-2 border border-border hover:bg-textPrimary hover:text-bgPrimary transition-all duration-300"
-              aria-label="Toggle theme"
-            >
-              {theme === 'dark' ? <HiSun size={20} /> : <HiMoon size={20} />}
-            </button>
-          </div>
-
-          <div className="flex items-center gap-4 md:hidden">
-            <button
-              onClick={toggleTheme}
-              className="p-2 border border-border"
-              aria-label="Toggle theme"
-            >
-              {theme === 'dark' ? <HiSun size={20} /> : <HiMoon size={20} />}
-            </button>
-            <button
-              onClick={() => setNav(!nav)}
-              className="p-2 text-textPrimary"
-              aria-label="Toggle menu"
-            >
-              {nav ? <FaTimes size={24} /> : <FaBars size={24} />}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {nav && (
-        <div className="md:hidden fixed inset-0 bg-bgPrimary/95 backdrop-blur-md z-40 pt-24">
-          <ul className="flex flex-col items-center space-y-8">
-            {links.map(({ id, link, label }) => (
+        <div className="hidden items-center gap-8 md:flex">
+          <ul className="flex gap-7">
+            {links.map(({ id, label }) => (
               <li key={id}>
                 <a
-                  href={`#${link}`}
-                  onClick={(e) => handleNavClick(e, link)}
-                  className={`text-2xl font-light uppercase tracking-wider nav-link transition-colors duration-200 ${
-                    activeSection === link
-                      ? 'text-accent font-medium'
-                      : 'text-textSecondary'
+                  href={`#${id}`}
+                  className={`relative text-sm transition-colors duration-200 after:absolute after:-bottom-1.5 after:left-0 after:h-px after:bg-accent after:transition-all after:duration-300 ${
+                    current === id
+                      ? 'text-textPrimary after:w-full'
+                      : 'text-textTertiary after:w-0 hover:text-textPrimary hover:after:w-full'
                   }`}
                 >
                   {label}
@@ -169,10 +79,48 @@ const Navbar = () => {
               </li>
             ))}
           </ul>
+          <button
+            onClick={toggleTheme}
+            className="icon-square h-9 w-9"
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+          >
+            {theme === 'dark' ? <HiSun size={16} /> : <HiMoon size={16} />}
+          </button>
         </div>
-      )}
-    </nav>
-  );
-};
 
-export default Navbar;
+        <div className="flex items-center gap-2 md:hidden">
+          <button onClick={toggleTheme} className="icon-square h-9 w-9" aria-label="Toggle theme">
+            {theme === 'dark' ? <HiSun size={16} /> : <HiMoon size={16} />}
+          </button>
+          <button
+            onClick={() => setOpen((v) => !v)}
+            className="flex h-9 w-9 items-center justify-center text-textPrimary"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+          >
+            {open ? <HiX size={22} /> : <HiMenuAlt4 size={22} />}
+          </button>
+        </div>
+      </nav>
+
+      {open && (
+        <ul className="container-page pb-6 md:hidden">
+          {links.map(({ id, label }) => (
+            <li key={id}>
+              <a
+                href={`#${id}`}
+                onClick={() => setOpen(false)}
+                className={`block border-b py-4 text-base ${
+                  current === id ? 'text-accent' : 'text-textSecondary'
+                }`}
+              >
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      <motion.span aria-hidden style={{ scaleX: progress }} className="absolute inset-x-0 bottom-0 h-px origin-left bg-accent" />
+    </header>
+  );
+}
