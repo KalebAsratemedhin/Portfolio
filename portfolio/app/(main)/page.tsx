@@ -1,25 +1,23 @@
-'use client'
-import About from "../components/About";
-import Contact from "../components/Contact";
-import Projects from "../components/FeaturedProjects";
-import HeroSection from "../components/HeroSection";
-import ScrollWatcher from "../components/ScrollWatcher";
-import Services from "../components/Services";
-import Skills from "../components/Skills";
-import ExperienceAndEducation from "../components/ExperienceAndEducation";
+import HeroSection from '../components/HeroSection';
+import About from '../components/About';
+import Experience from '../components/Experience';
+import Projects from '../components/FeaturedProjects';
+import Skills from '../components/Skills';
+import Services from '../components/Services';
+import Contact from '../components/Contact';
+import BackToTop from '../components/BackToTop';
 
 export default function Home() {
   return (
-    <div className="relative bg-bgPrimary">
-      <ScrollWatcher />
-      <HeroSection /> 
+    <>
+      <HeroSection />
       <About />
-      <ExperienceAndEducation />
+      <Experience />
       <Projects />
       <Skills />
       <Services />
       <Contact />
-    </div>
+      <BackToTop />
+    </>
   );
 }
-

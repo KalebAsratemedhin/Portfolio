@@ -1,39 +1,14 @@
-'use client'
-import { useState, useRef, useEffect } from 'react';
-import { HiMail } from 'react-icons/hi';
+'use client';
+import { useState } from 'react';
+import { HiArrowNarrowRight, HiMail } from 'react-icons/hi';
+import Reveal from './Reveal';
+import SectionHeading from './SectionHeading';
+import { profile } from '../data/portfolio';
 
 const Contact = () => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
-  const formRef = useRef<HTMLFormElement>(null);
-  const sectionRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('animate-fade-in-up');
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-
-    const currentRef = sectionRef.current;
-    if (currentRef) {
-      const items = currentRef.querySelectorAll('.fade-in-item');
-      items.forEach((item) => observer.observe(item));
-    }
-
-    return () => {
-      if (currentRef) {
-        const items = currentRef.querySelectorAll('.fade-in-item');
-        items.forEach((item) => observer.unobserve(item));
-      }
-    };
-  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -51,7 +26,7 @@ const Contact = () => {
         throw new Error('Contact form is not configured');
       }
 
-      // Post directly from the browser — local Node often cannot reach script.google.com
+      // Post directly from the browser; local Node often cannot reach script.google.com
       const response = await fetch(scriptUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -89,106 +64,63 @@ const Contact = () => {
   };
 
   return (
-    <div id="contact" ref={sectionRef} className="relative w-full min-h-screen py-32 section-bg-contact flex flex-col justify-center">
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="text-center mb-12 fade-in-item">
-          <span className="text-textSecondary text-sm uppercase tracking-widest font-light">07. Contact</span>
-          <h2 className="section-title mt-4">Get In Touch</h2>
-          <p className="text-textSecondary mt-4 font-light">
-            Have a project in mind? Let&apos;s work together.
-          </p>
-        </div>
-
-        <form ref={formRef} onSubmit={handleSubmit} className="fade-in-item space-y-6" style={{ animationDelay: '200ms' }}>
-          <div className="card-minimal space-y-6">
-            <div>
-              <label htmlFor="name" className="block text-textPrimary mb-2 text-sm font-light uppercase tracking-wider">
-                Name
-              </label>
-              <input
-                id="name"
-                name="name"
-                type="text"
-                required
-                value={formData.name}
-                onChange={handleChange}
-                className="w-full px-4 py-3 bg-bgSecondary border border-border text-textPrimary 
-                         placeholder:text-textTertiary focus:outline-none focus:border-textPrimary 
-                         transition-all duration-300 font-light"
-                placeholder="Your name"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="email" className="block text-textPrimary mb-2 text-sm font-light uppercase tracking-wider">
-                Email
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                required
-                value={formData.email}
-                onChange={handleChange}
-                className="w-full px-4 py-3 bg-bgSecondary border border-border text-textPrimary 
-                         placeholder:text-textTertiary focus:outline-none focus:border-textPrimary 
-                         transition-all duration-300 font-light"
-                placeholder="your.email@example.com"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="message" className="block text-textPrimary mb-2 text-sm font-light uppercase tracking-wider">
-                Message
-              </label>
-              <textarea
-                id="message"
-                name="message"
-                required
-                value={formData.message}
-                onChange={handleChange}
-                rows={6}
-                className="w-full px-4 py-3 bg-bgSecondary border border-border text-textPrimary 
-                         placeholder:text-textTertiary focus:outline-none focus:border-textPrimary 
-                         transition-all duration-300 resize-none font-light"
-                placeholder="Tell me about your project..."
-              ></textarea>
-            </div>
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="btn-minimal w-full flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isSubmitting ? 'Sending...' : 'Send Message'}
-            </button>
-
-            {submitStatus === 'success' && (
-              <div className="p-4 border border-textPrimary text-textPrimary text-center text-sm">
-                Message sent successfully! I&apos;ll get back to you soon.
-              </div>
-            )}
-
-            {submitStatus === 'error' && (
-              <div className="p-4 border border-textSecondary text-textSecondary text-center text-sm">
-                Failed to send message. Please try again or email me directly.
-              </div>
-            )}
+    <section id="contact" className="relative scroll-mt-20 overflow-hidden py-28 md:py-36">
+      <div className="container-page relative max-w-5xl">
+        <div className="grid gap-14 md:grid-cols-12 md:gap-10">
+          <div className="md:col-span-5">
+            <SectionHeading title="Let's build something" />
+            <Reveal>
+              <p className="-mt-8 font-light leading-relaxed text-textSecondary">
+                Have a project in mind? Tell me a little about it and I&apos;ll get back to you.
+              </p>
+              <p className="mt-10 text-sm text-textTertiary">Or write to me directly</p>
+              <a
+                href={`mailto:${profile.email}`}
+                className="group mt-2 inline-flex items-center gap-2 text-lg font-light text-textPrimary"
+              >
+                <HiMail className="text-accent" />
+                <span className="relative after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:origin-right after:scale-x-0 after:bg-accent after:transition-transform after:duration-500 group-hover:after:origin-left group-hover:after:scale-x-100">
+                  {profile.email}
+                </span>
+              </a>
+            </Reveal>
           </div>
-        </form>
 
-        <div className="text-center mt-12 fade-in-item" style={{ animationDelay: '400ms' }}>
-          <p className="text-textSecondary mb-4 text-sm font-light">Or reach out directly</p>
-          <a
-            href="mailto:risekab@gmail.com"
-            className="inline-flex items-center gap-2 text-textSecondary hover:text-textPrimary transition-colors duration-300"
-          >
-            <HiMail size={18} />
-            <span className="font-light">risekab@gmail.com</span>
-          </a>
+          <Reveal delay={120} className="md:col-span-6 md:col-start-7">
+            <form onSubmit={handleSubmit} className="space-y-9 md:pt-3">
+              <div className="grid gap-9 sm:grid-cols-2 sm:gap-6">
+                <label className="block">
+                  <span className="text-sm text-textTertiary">Name</span>
+                  <input name="name" type="text" autoComplete="name" required value={formData.name} onChange={handleChange} className="field" placeholder="Your name" />
+                </label>
+                <label className="block">
+                  <span className="text-sm text-textTertiary">Email</span>
+                  <input name="email" type="email" autoComplete="email" required value={formData.email} onChange={handleChange} className="field" placeholder="you@example.com" />
+                </label>
+              </div>
+              <label className="block">
+                <span className="text-sm text-textTertiary">Message</span>
+                <textarea name="message" required value={formData.message} onChange={handleChange} rows={4} className="field resize-none" placeholder="Tell me about your project…" />
+              </label>
+              <div className="flex flex-wrap items-center gap-5">
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="group inline-flex items-center gap-2 bg-accent px-7 py-3 text-sm text-bgPrimary transition-opacity duration-300 hover:opacity-85 disabled:opacity-50"
+                >
+                  {isSubmitting ? 'Sending…' : 'Send message'}
+                  <HiArrowNarrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
+                </button>
+                <p aria-live="polite" className="text-sm text-textSecondary">
+                  {submitStatus === 'success' && 'Message sent. I\'ll get back to you soon.'}
+                  {submitStatus === 'error' && 'Something went wrong. Please email me directly.'}
+                </p>
+              </div>
+            </form>
+          </Reveal>
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 

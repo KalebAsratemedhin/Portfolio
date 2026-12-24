@@ -1,19 +1,16 @@
-'use client'
-import Footer from "../components/Footer";
-import Navbar from "../components/Navbar";
+import Footer from '../components/Footer';
+import Navbar from '../components/Navbar';
 
-export default function RootLayout({
+export default function MainLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <div lang="en" className="relative">
+    <>
       <Navbar />
-      <main className="min-h-screen">
-        {children}
-      </main>
+      <main className="overflow-x-clip">{children}</main>
       <Footer />
-    </div>
+    </>
   );
 }

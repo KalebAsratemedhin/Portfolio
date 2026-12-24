@@ -107,7 +107,7 @@ export const projectsData: Project[] = [
     tags: ['Vue 3', 'Django', 'WebSockets', 'Redis', 'Stripe Connect', 'Celery', 'Docker', 'Swagger/OpenAPI'],
     github_link: 'https://github.com',
     demo_link: 'https://skill-spot-jet.vercel.app',
-    demo_image_url: null,
+    demo_image_url: '/projects/skillspot.jpg',
   },
   {
     id: 2,
@@ -117,7 +117,7 @@ export const projectsData: Project[] = [
     tags: ['FastAPI', 'React.js', 'Stream Video API', 'Stripe', 'Webhooks'],
     github_link: 'https://github.com',
     demo_link: 'https://efoy-hospital-companion.vercel.app',
-    demo_image_url: null,
+    demo_image_url: '/projects/efoy.jpg',
   },
   {
     id: 3,
@@ -147,3 +147,40 @@ export const skillsData = {
   databases: ['Vector DBs (Weaviate)', 'MongoDB', 'MySQL', 'PostgreSQL'],
   technologiesAndTools: ['Git', 'Docker', 'Linux', 'gRPC', 'Microservices', 'Langgraph', 'Langchain', 'n8n'],
 }
+
+export const profile = {
+  name: 'Kaleb Asratemedhin',
+  role: 'Full-Stack Developer',
+  location: 'Addis Ababa, Ethiopia',
+  email: 'risekab@gmail.com',
+  resume: '/Resume-vl.pdf',
+  portrait: '/profile-2.png',
+}
+
+export const socialLinks = [
+  { id: 'github', label: 'GitHub', href: 'https://github.com/KalebAsratemedhin' },
+  { id: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/kaleb-asratemedhin-81748625b/' },
+  { id: 'leetcode', label: 'LeetCode', href: 'https://leetcode.com/4ureyes' },
+  { id: 'telegram', label: 'Telegram', href: 'https://t.me/Thequantumduck' },
+] as const
+
+export const servicesData = [
+  {
+    id: 'frontend',
+    title: 'Frontend Development',
+    description:
+      'Responsive, accessible interfaces in React, Next.js and Vue: fast to load, pleasant to use and easy to maintain.',
+  },
+  {
+    id: 'backend',
+    title: 'Backend & APIs',
+    description:
+      'Secure, scalable services and APIs with FastAPI, Django, Nest.js and Go, plus the databases, queues and payments behind them.',
+  },
+  {
+    id: 'ai',
+    title: 'AI Engineering',
+    description:
+      'LLM-powered features and automations with LangChain, LangGraph, vector databases and n8n, built into real products.',
+  },
+]

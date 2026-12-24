@@ -1,75 +1,34 @@
-'use client'
-import { FaGithub, FaLinkedin, FaTelegram } from 'react-icons/fa';
+import { FaGithub, FaLinkedinIn, FaTelegramPlane } from 'react-icons/fa';
 import { SiLeetcode } from 'react-icons/si';
 import { HiMail } from 'react-icons/hi';
+import { profile, socialLinks } from '../data/portfolio';
 
-const Footer = () => {
-  const socialLinks = [
-    {
-      id: 1,
-      icon: <HiMail size={18} />,
-      href: "mailto:risekab@gmail.com",
-      label: "Email"
-    }, 
-    {
-      id: 2,
-      icon: <FaLinkedin size={18} />,
-      href: "https://www.linkedin.com/in/kaleb-asratemedhin-81748625b/",
-      label: "LinkedIn"
-    },
-    {
-      id: 3,
-      icon: <FaGithub size={18} />,
-      href: "https://github.com/KalebAsratemedhin",
-      label: "GitHub"
-    },
-    {
-      id: 4,
-      icon: <SiLeetcode size={18} />,
-      href: "https://leetcode.com/4ureyes",
-      label: "LeetCode"
-    },
-    {
-      id: 5,
-      icon: <FaTelegram size={18} />,
-      href: "https://t.me/Thequantumduck",
-      label: "Telegram"
-    }
-  ];
+const icons = { github: FaGithub, linkedin: FaLinkedinIn, leetcode: SiLeetcode, telegram: FaTelegramPlane } as const;
 
+export default function Footer() {
   return (
-    <footer className="relative w-full bg-bgSecondary border-t border-border py-12 bg-texture">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-center space-y-6">
-          <div className="flex items-center gap-4">
-            {socialLinks.map(({ id, icon, href, label }) => (
-              <a
-                key={id}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-3 border border-border hover:bg-textPrimary hover:text-bgPrimary transition-all duration-300"
-                aria-label={label}
-              >
-                {icon}
+    <footer className="border-t bg-bgSecondary">
+      <div className="container-page flex flex-col items-center gap-6 py-12">
+        <div className="flex gap-3">
+          <a href={`mailto:${profile.email}`} aria-label="Email" className="icon-square">
+            <HiMail size={16} />
+          </a>
+          {socialLinks.map((s) => {
+            const Icon = icons[s.id];
+            return (
+              <a key={s.id} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} className="icon-square">
+                <Icon size={15} />
               </a>
-            ))}
-          </div>
-
-          <div className="w-24 h-px bg-border"></div>
-
-          <div className="text-center">
-            <p className="text-textSecondary text-sm font-light">
-              © {new Date().getFullYear()} Kaleb Asratemedhin. All rights reserved.
-            </p>
-            <p className="text-textTertiary text-xs mt-2 font-light">
-              Designed & Built with Next.js & Tailwind CSS
-            </p>
-          </div>
+            );
+          })}
+        </div>
+        <div className="text-center">
+          <p className="text-sm font-light text-textSecondary">
+            © {new Date().getFullYear()} {profile.name}. All rights reserved.
+          </p>
+          <p className="mt-1 text-xs font-light text-textTertiary">Designed &amp; built with Next.js and Tailwind CSS</p>
         </div>
       </div>
     </footer>
   );
-};
-
-export default Footer;
+}
