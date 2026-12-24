@@ -2,7 +2,7 @@
 import { useRef } from 'react';
 import Image from 'next/image';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { FaGithub } from 'react-icons/fa';
+import { FaGithub, FaPlay } from 'react-icons/fa';
 import { HiArrowNarrowRight } from 'react-icons/hi';
 import Reveal from './Reveal';
 import SectionHeading from './SectionHeading';
@@ -110,6 +110,11 @@ export default function Projects() {
                           Visit live site
                         </span>
                         <HiArrowNarrowRight className="text-accent transition-transform duration-300 group-hover:translate-x-1" />
+                      </a>
+                    )}
+                    {p.video_link && (
+                      <a href={p.video_link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-textSecondary transition-colors hover:text-accent">
+                        <FaPlay className="text-xs" /> Watch demo
                       </a>
                     )}
                     {hasRealRepo(p.github_link) && (

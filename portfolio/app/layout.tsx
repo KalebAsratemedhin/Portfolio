@@ -20,9 +20,6 @@ export const metadata: Metadata = {
   title: 'Kaleb Asratemedhin | Full-Stack Developer',
   description:
     'Kaleb Asratemedhin is a full-stack software engineer building web products and AI-powered tools.',
-  icons: {
-    icon: '/logo-2-lines.ico',
-  },
 };
 
 // Sets the theme before first paint so there is no light/dark flash.

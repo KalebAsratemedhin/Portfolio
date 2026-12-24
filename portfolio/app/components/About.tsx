@@ -20,7 +20,7 @@ function Word({ children, progress, range, accent }: { children: string; progres
 const facts = [
   { k: 'Based in', v: profile.location },
   { k: 'Focus', v: 'Web apps, APIs & AI tools' },
-  { k: 'Studying', v: 'Software Engineering, AAU' },
+  { k: 'Education', v: 'BSc Software Engineering, AAU' },
 ];
 
 export default function About() {
@@ -58,7 +58,7 @@ export default function About() {
             </p>
             <p>
               My work has spanned banking, healthcare, SaaS and AI startups. I trained with A2SV and
-              10 Academy and study Software Engineering at Addis Ababa University.
+              10 Academy, and graduated in Software Engineering from Addis Ababa University in July 2026.
             </p>
             <a href={profile.resume} download="Kaleb_Asratemedhin_Resume.pdf" className="btn-outline !mt-8">
               <HiDownload /> Download résumé

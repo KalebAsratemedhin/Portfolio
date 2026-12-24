@@ -9,7 +9,7 @@ import type { DescriptionPoint, Experience as Item } from '../types/experience';
 const ease = [0.16, 1, 0.3, 1] as const;
 const items = getExperiences();
 
-const month = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+const month = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 const range = (i: Item) => `${month(i.from)} to ${i.to ? month(i.to) : 'now'}`;
 
 function Points({ points }: { points: DescriptionPoint[] }) {

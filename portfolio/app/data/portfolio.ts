@@ -9,9 +9,9 @@ export const educationData: Experience[] = [
     city: 'Addis Ababa',
     country: 'Ethiopia',
     from: '2022-05-01',
-    to: '2026-06-01',
+    to: '2026-07-01',
     description: [
-      "Studying at one of Africa's top 10 universities, with coursework covering Data Structures and Algorithms, Web Application Development, Object Oriented Programming, Computer Architecture and Organization, Fundamentals of Software Engineering, and Machine Learning.",
+      "Graduated from one of Africa's top 10 universities, with coursework covering Data Structures and Algorithms, Web Application Development, Object Oriented Programming, Computer Architecture and Organization, Fundamentals of Software Engineering, and Machine Learning.",
     ],
     type: 'education',
   },
@@ -124,10 +124,21 @@ export const projectsData: Project[] = [
     title: 'SeatMaster',
     description:
       'Designed and built an all-in-one event planning and guest organization platform with Golang. Integrated third party map service for ease of locating pickup and drop-off addresses.',
-    tags: ['Golang', 'Event Planning', 'Maps API'],
-    github_link: 'https://github.com',
-    demo_link: null,
-    demo_image_url: null,
+    tags: ['Golang', 'Next.js', 'PostgreSQL', 'Leaflet'],
+    github_link: 'https://github.com/KalebAsratemedhin/SeatMaster',
+    demo_link: 'https://seat-master-beta.vercel.app',
+    video_link: 'https://www.youtube.com/watch?v=qEwBLuJ7eDM',
+    demo_image_url: '/projects/seatmaster.jpg',
+  },
+  {
+    id: 4,
+    title: 'YetBota',
+    description:
+      'Built a crowdsourced location discovery platform where people share posts about real places so others know what a spot is like before they go. Go and FastAPI microservices communicate over RabbitMQ to power a ranked feed, a place directory with AI summaries, and community Q&A. A RAG assistant answers questions using what the community has posted.',
+    tags: ['Golang', 'FastAPI', 'Next.js', 'PostgreSQL', 'RabbitMQ', 'Weaviate', 'FalkorDB', 'Gemini', 'Docker'],
+    github_link: 'https://github.com/KalebAsratemedhin/yetbota',
+    demo_link: 'https://yetbota-web.vercel.app',
+    demo_image_url: '/projects/yetbota.jpg',
   },
 ]
 
